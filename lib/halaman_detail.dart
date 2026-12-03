@@ -1,8 +1,10 @@
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'data.dart';
+import 'keranjang_cubit.dart';
 
 class HalamanDetail extends StatelessWidget {
   const HalamanDetail({super.key, required this.produk});
@@ -29,6 +31,10 @@ class HalamanDetail extends StatelessWidget {
 
     final skema = Theme.of(context).colorScheme;
     final teks = Theme.of(context).textTheme;
+
+    final diKeranjang = context.select(
+      (KeranjangCubit c) => c.state.isi[p.id] ?? 0,
+    );
 
     final gambar = AspectRatio(
       aspectRatio: 4 / 3,
@@ -59,6 +65,17 @@ class HalamanDetail extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(p.deskripsi, style: teks.bodyLarge),
+          const SizedBox(height: 24),
+          FilledButton.icon(
+            onPressed: () =>
+                context.read<KeranjangCubit>().tambah(p),
+            icon: const Icon(Icons.add_shopping_cart),
+            label: Text(
+              diKeranjang == 0
+                  ? 'Tambah ke keranjang'
+                  : 'Tambah lagi ($diKeranjang di keranjang)',
+            ),
+          ),
         ],
       ),
     );
@@ -68,7 +85,6 @@ class HalamanDetail extends StatelessWidget {
       body: LayoutBuilder(
         builder: (context, constraints) {
           if (constraints.maxWidth >= 700) {
-            // Lebar: gambar dan info berdampingan
             return Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -82,7 +98,6 @@ class HalamanDetail extends StatelessWidget {
             );
           }
 
-          // Sempit: gambar di atas, info di bawah
           return ListView(
             children: [gambar, info],
           );
